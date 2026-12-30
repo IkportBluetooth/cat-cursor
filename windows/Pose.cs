@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using static M;
 
-enum Act { idle, walk, run, sit, loading, sleep, wake, leftPaw, rightPaw, bothPaws, drag, fall, purr, stretch, meow, roll, play }
+enum Act { idle, walk, run, sit, loading, sleep, wake, leftPaw, rightPaw, bothPaws, drag, fall, purr, stretch, meow, roll, play, type }
 enum EyeMode { open = 0, happy = 1, closed = 2, dizzy = 3 }
 
 static class Acts
@@ -75,7 +75,7 @@ sealed class Animator
     public float phase;             // walk cycle
     public float gait = 1.3f;       // cycles per second, set by the follower
     public bool held;               // button still down: keep the paw on the ground
-    public float rollAngle, rollSpeed = 5, loudness = 0.7f;
+    public float rollAngle, rollSpeed = 5, loudness = 0.7f, typeBeat = 0.20f;
     float blinkAt = 2, twitchAt = 3;
     public Plaything toys = Plaything.yarn, toy = Plaything.yarn;     // what it may play with, and the toy in use
     public float toyTime, toyShow;      // it pops in, and shrinks away when play stops
@@ -117,6 +117,7 @@ sealed class Animator
             case Act.walk: case Act.run: case Act.drag: case Act.roll: rate = 34; break;
             case Act.sleep: case Act.sit: case Act.loading: rate = 11; break;
             case Act.play: rate = 24; break;
+            case Act.type: rate = 46; break;
         }
         // Whole-body rotations wrap, so unwind them before blending back.
         if (act != Act.roll && abs(pose.rollY) > PI) { pose.rollY = wrapAngle(pose.rollY); motion.rollY = 0; }
@@ -166,6 +167,7 @@ sealed class Animator
         break; case Act.run: run(ref p);
         break; case Act.sit: sit(ref p);
         break; case Act.play: toy.Pose(ref p, t);
+        break; case Act.type: type(ref p);
         break; case Act.loading:
             sit(ref p);
             p.headRoll = sin(time * 2.6f) * 0.2f; p.head.y = -sin(time * 2.6f) * 2.5f;
@@ -240,7 +242,7 @@ sealed class Animator
             p.tailUp -= push * 0.12f; p.tailSide -= bend * 0.8f; p.tailSideCurl -= bend * 0.05f;
             p.headYaw += bend * 0.35f; p.headRoll -= bend * 0.16f; p.head.y += bend * 3; p.hip.y -= bend * 2;
         }
-        if (act == Act.idle || act == Act.sit || act == Act.walk || act == Act.loading || act == Act.play) {
+        if (act == Act.idle || act == Act.sit || act == Act.walk || act == Act.loading || act == Act.play || act == Act.type) {
             if (time > blinkAt) { p.eyeOpen = 0; }
             if (time > twitchAt) { p.earBack += 0.3f; }
         }
@@ -262,6 +264,20 @@ sealed class Animator
         p.fl = new V3(14 + s * 20, 6, 5 + max(0, c) * 9); p.fr = new V3(14 + sin(w - 0.5f) * 20, -6, 5 + max(0, cos(w - 0.5f)) * 9);
         p.hl = new V3(-17 - s * 19, 6.5f, 5 + max(0, -c) * 7); p.hr = new V3(-17 - sin(w - 0.4f) * 19, -6.5f, 5 + max(0, -cos(w - 0.4f)) * 7);
         p.squash = s * 0.05f; p.tailUp = 0.6f + c * 0.2f; p.tailCurl = 0.07f + s * 0.05f; p.tailWave = 0.16f; p.earBack = 0.35f; p.hipR = 13.5f; p.chestR = 12.5f;
+    }
+    void type(ref Pose p) {
+        bow(ref p);
+        p.hl = Pose.Rest.hl; p.hr = Pose.Rest.hr;
+        p.hip = new V3(-13, 0, 35); p.chest = new V3(15, 0, 24); p.head = new V3(25, 0, 41);
+        p.fl = new V3(34, 5, 6); p.fr = new V3(34, -5, 6);
+        float beat = Math.Max(0.08f, typeBeat); float u = frac(time / beat); bool left = ((int)(time / beat) & 1) == 0;
+        if (u < 0.38f) {
+            p.squash = 0.05f; p.chest.z += 2; p.head.z += 1;
+            if (left) p.fl = new V3(26, 7, 26); else p.fr = new V3(26, -7, 26);
+        } else if (u < 0.88f) {
+            p.squash = -0.06f; p.tailUp = 1.35f;
+            if (left) p.fl = new V3(36, 4, 3); else p.fr = new V3(36, -4, 3);
+        }
     }
     void sit(ref Pose p) {
         float b = sin(time * 2.1f);

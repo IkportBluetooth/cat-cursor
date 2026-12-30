@@ -42,6 +42,7 @@ struct StageView: NSViewRepresentable {
         @objc func tick(_ l: CADisplayLink) {
             let dt = last == 0 ? 1 / 60.0 : min(0.05, l.timestamp - last); last = l.timestamp
             stage.anim.gait = stage.gait
+            stage.anim.typeBeat = Float(0.20 / min(2, max(0.5, model.typeSpeed)))
             if stage.anim.finished { stage.anim.play(stage.act, restart: true) }
             stage.anim.step(Float(dt)); cat.render(stage.anim, model.current, bones: stage.bones)
             // The preview runs on the spot, so its trail is carried backwards instead.
@@ -282,6 +283,7 @@ struct CursorSettings: View {
             toggle("cursor.hideArrow", $model.hidePointer)
             toggle("cursor.dot", $model.showDot).disabled(!model.hidePointer)
             toggle("cursor.typing", $model.hideTyping); toggle("cursor.naps", $model.naps)
+            slider("cursor.typeSpeed", .typeSpeed, $model.typeSpeed, 0.5...2)
             Divider()
             toggle("cursor.sounds", Binding(get: { model.sounds }, set: { model.sounds = $0; model.sound(.meow) }))
             slider("cursor.volume", .volume, $model.soundVolume, 0.05...1) { model.sound(.meow) }.disabled(!model.sounds).opacity(model.sounds ? 1 : 0.45)

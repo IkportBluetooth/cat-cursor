@@ -25,7 +25,7 @@ final class Follower {
     private var trail: CGPoint?           // dragged behind the pointer like a leash, so the cat faces where it is going
     private var velocity = 0.0
     private var wanted: Float = -2.3
-    private var downAt: CGPoint?, dragging = false, scrollIdle: Double = 9
+    private var downAt: CGPoint?, dragging = false, scrollIdle: Double = 9, typeIdle: Double = 9
     private var reversals: [(at: Double, speed: Double)] = [], dirX: CGFloat = 0, runX: CGFloat = 0, runStart: Double = 0
     private var clock: Double = 0, cooldown: Double = 0, nextStretch = 14.0
     private(set) var calm: Double = 0
@@ -102,6 +102,7 @@ final class Follower {
         if m.leftClicks > 0 { downAt = m.p }
         if !m.left { downAt = nil; dragging = false } else if let d = downAt, hypot(m.p.x - d.x, m.p.y - d.y) > 6 { dragging = true }
         scrollIdle = m.scroll != 0 ? 0 : scrollIdle + dt
+        typeIdle = m.typed ? 0 : typeIdle + dt
         let moving = unit > 26 || err > 9 * k
         if let s = shake {
             if s == .fall { anim.heading = cos(anim.heading) <= 0 ? -2.75 : -0.4; wanted = anim.heading }
@@ -124,6 +125,7 @@ final class Follower {
             else { anim.play(unit > (act == .run ? 190 : 260) ? .run : .walk) }
         }
         else if m.busy { anim.play(.loading) }
+        else if typeIdle < 0.16 { anim.play(.type) }
         else if act == .sleep, idle < 0.1 { anim.play(.wake) }
         else if idle > (toy == .none ? 40 : 80), allowSleep { anim.play(.sleep) }
         else if toy != .none, calm > playFrom {

@@ -64,6 +64,7 @@ static class Toy
             case "size": Paw(0.45 + 0.6 * f); break;
             case "opacity": g.PushOpacity(0.15 + 0.85 * f); Paw(0.95); g.Pop(); break;
             case "volume": Oval(dark, null, 14, 26, 4 + 3 * f, 4 + 3 * f); for (int i = 0; i < 3; i++) { double x = 23 + i * 7, h = 7 + i * 4; g.DrawGeometry(null, Line(B(s.pupil, f > i * 0.33 ? 1 : 0.15), 4), Bow(x, 26 - h, x + 7, 26, x, 26 + h)); } break;
+            case "typeSpeed": { g.DrawRoundedRectangle(B("F4EFE6"), Line(shade, 1.4), new Rect(8, 16, 36, 22), 4, 4); for (int r = 0; r < 2; r++) for (int c = 0; c < 5; c++) g.DrawRoundedRectangle(B(c / 4.0 <= f ? s.accent : "FFFFFF"), Line(shade, 0.8), new Rect(11 + c * 6.2, 19 + r * 7, 5, 5.4), 1.2, 1.2); g.DrawRoundedRectangle(B("FFFFFF"), Line(shade, 0.8), new Rect(16, 33, 20, 3.4), 1.2, 1.2); break; }
             case "coat": { var r = new Rect(8, 11, 36, 30); g.DrawRoundedRectangle(fur, rim, r, 12, 12); g.PushClip(new RectangleGeometry(r, 12, 12)); foreach (double x in new[] { 17.0, 26, 35 }) g.DrawGeometry(null, Line(two, 4.5), Bow(x + 3, 9, x - 4, 20, x + 1, 30)); g.Pop(); break; }
             case "extras": { var k = B(s.accessoryColor); foreach (var p in new[] { Poly(26, 26, 8, 15, 8, 37), Poly(26, 26, 44, 15, 44, 37) }) { g.DrawGeometry(null, Line(shade, 6), p); g.DrawGeometry(k, Line(k, 4), p); } Oval(k, Line(B("000000", 0.35), 1.5), 26, 26, 6, 6); break; }
         }

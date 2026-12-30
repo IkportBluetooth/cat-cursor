@@ -61,6 +61,11 @@ enum SelfTest {
         f = left(.yarn); check("does not play too soon", !run(8, f) { _, _ in at(500, 500) }.contains(.play)); s = run(40, f) { _, _ in at(500, 500) }
         check("plays when left alone, with breaks", s.contains(.play) && s.contains(.sit) && !s.contains(.sleep)); _ = run(40, f) { _, _ in at(500, 500) }; check("sleeps after playing", f.anim.act == .sleep)
         f = left(.fish); check("plays nothing while you type", !run(60, f) { _, i in var m = at(500, 500); m.typed = i % 60 == 0; return m }.contains(.play))
+        f = fresh(); check("types when keys are pressed", run(0.5, f) { _, i in var m = at(500, 500); m.typed = i % 8 == 0; return m }.contains(.type))
+        _ = run(0.3, f) { _, _ in at(500, 500) }; check("stops typing", f.anim.act != .type, f.anim.act.rawValue)
+        f = fresh(); _ = run(0.05, f) { _, i in var m = at(500, 500); m.typed = i == 0; return m }; _ = run(0.25, f) { _, _ in at(500, 500) }; check("one key does not keep typing", f.anim.act != .type, f.anim.act.rawValue)
+        f = fresh(); _ = run(0.3, f) { _, _ in var m = at(500, 500); m.typed = true; return m }
+        check("a click still wins over typing", run(0.1, f) { _, i in var m = at(500, 500); m.typed = true; m.leftClicks = i == 0 ? 1 : 0; return m }.contains(.leftPaw))
         for toy in Plaything.real {
             f = left(toy); _ = run(18, f) { _, _ in at(500, 500) }; check("plays with \(toy.rawValue)", f.anim.act == .play && f.anim.toy == toy && f.anim.toyShow > 0.95)
             var jump: Float = 0, body: Float = 0, was = toy.spot(0).p; for i in 1..<3000 { let p = toy.spot(Float(i) / 120).p; jump = max(jump, simd_length(p - was)); was = p }
@@ -88,14 +93,14 @@ enum SelfTest {
             b.remove(b.current); check("delete falls back to Midnight", b.custom.isEmpty && b.current.id == "midnight")
         }
         if let en = Lang.english {     // only inside the finished app, where the language files are
-            let ids = Lang.all.filter { $0.file == nil }.map(\.id); check("ships five languages", Set(ids).isSuperset(of: ["en", "zh-Hans", "fr", "ja", "es"]), "\(ids)")
+            let ids = Lang.all.filter { $0.file == nil }.map(\.id); check("ships six languages", Set(ids).isSuperset(of: ["en", "zh-Hans", "fr", "ja", "es", "ru"]), "\(ids)")
             for l in Lang.all where l.file == nil && l.id != "en" { let gone = en.texts.keys.filter { Language.base($0) == $0 && l.texts[$0] == nil }; check("\(l.name) is complete", gone.isEmpty, gone.joined(separator: " ")) }
             var missing: [String] = []; func need(_ k: String) { if en.texts[k] == nil { missing.append(k) } }
             Act.allCases.forEach { need("move.\($0.rawValue)") }; Plaything.allCases.forEach { need("toy.\($0.rawValue)") }; Animal.allCases.forEach { need("animal.\($0.rawValue)") }; Pattern.allCases.forEach { need("pattern.\($0)") }; Accessory.allCases.forEach { need("wear.\($0.rawValue)") }; Power.allCases.forEach { need("power.\($0.rawValue)") }; Style.builtins.forEach { need("style.\($0.id)") }
             check("every move and style has a text", missing.isEmpty, missing.joined(separator: " "))
             Lang.use("en"); check("English stays as it was", Style.builtins.allSatisfy { $0.title == $0.name && $0.says == $0.word } && Animal.cat.label == "Cat" && L("menu.off") == "Turn Off" && L("cursor.login") == "Open when I log in")
             func finds(_ w: [String]) -> String? { Lang.match(w)?.id }
-            check("follows the computer", finds(["fr-CA"]) == "fr" && finds(["zh-CN"]) == "zh-Hans" && finds(["zh-Hans-SG"]) == "zh-Hans" && finds(["es_MX"]) == "es" && finds(["ja"]) == "ja" && finds(["xx", "ja-JP"]) == "ja" && finds(["en-GB", "fr"]) == "en")
+            check("follows the computer", finds(["fr-CA"]) == "fr" && finds(["zh-CN"]) == "zh-Hans" && finds(["zh-Hans-SG"]) == "zh-Hans" && finds(["es_MX"]) == "es" && finds(["ja"]) == "ja" && finds(["ru-RU"]) == "ru" && finds(["xx", "ja-JP"]) == "ja" && finds(["en-GB", "fr"]) == "en")
             check("Traditional Chinese readers don't get Simplified", finds(["zh-Hant-TW"]) == nil && finds(["zh-HK"]) == nil)
             Lang.use("fr"); var mine = Style.builtins[8]; let shown = mine.title; mine.id = "X"; mine.name = "Bear"; mine.word = "Hello"
             check("built-in styles are translated, own names and words are not", shown == "Ours" && mine.title == "Bear" && mine.says == "Hello" && Style.builtins[8].says == "GROAR !")

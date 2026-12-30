@@ -20,7 +20,7 @@ extension Color { static func hex(_ h: String) -> Color { Color(nsColor: NSColor
 
 /// The small drawings: handles of the "cat parts" sliders, and the tabs. Drawn on a square of 52.
 enum Bit {
-    case coat, eyeSize, pupilSize, body, head, ears, tail, fluff, extras, edge, size, opacity, volume
+    case coat, eyeSize, pupilSize, body, head, ears, tail, fluff, extras, edge, size, opacity, volume, typeSpeed
 
     func draw(_ g: GraphicsContext, _ side: CGFloat, _ f: CGFloat, _ s: Style) {
         var c = g; c.scaleBy(x: side / 52, y: side / 52)
@@ -54,6 +54,10 @@ enum Bit {
         case .volume:
             c.fill(oval(14, 26, 4 + 3 * f, 4 + 3 * f), with: .color(dark))
             for i in 0..<3 { let x = 23 + CGFloat(i) * 7, h = 7 + CGFloat(i) * 4; line(Path { $0.move(to: CGPoint(x: x, y: 26 - h)); $0.addQuadCurve(to: CGPoint(x: x, y: 26 + h), control: CGPoint(x: x + 7, y: 26)) }, dark.opacity(f > CGFloat(i) * 0.33 ? 1 : 0.15), 4) }
+        case .typeSpeed:
+            let board = Path(roundedRect: CGRect(x: 8, y: 16, width: 36, height: 22), cornerRadius: 4); c.fill(board, with: .color(.hex("F4EFE6"))); c.stroke(board, with: rim, lineWidth: 1.4)
+            for r in 0..<2 { for col in 0..<5 { let key = Path(roundedRect: CGRect(x: 11 + CGFloat(col) * 6.2, y: 19 + CGFloat(r) * 7, width: 5, height: 5.4), cornerRadius: 1.2); c.fill(key, with: .color(CGFloat(col) / 4 <= f ? .hex(s.accent) : .white)); c.stroke(key, with: rim, lineWidth: 0.8) } }
+            let space = Path(roundedRect: CGRect(x: 16, y: 33, width: 20, height: 3.4), cornerRadius: 1.2); c.fill(space, with: .color(.white)); c.stroke(space, with: rim, lineWidth: 0.8)
         case .coat:
             let p = Path(roundedRect: CGRect(x: 8, y: 11, width: 36, height: 30), cornerRadius: 12); c.fill(p, with: .color(fur)); c.stroke(p, with: rim, lineWidth: 1); var h = c; h.clip(to: p)
             for x in [17.0, 26, 35] as [CGFloat] { h.stroke(Path { $0.move(to: CGPoint(x: x + 3, y: 9)); $0.addQuadCurve(to: CGPoint(x: x + 1, y: 30), control: CGPoint(x: x - 4, y: 20)) }, with: .color(two), style: StrokeStyle(lineWidth: 4.5, lineCap: .round)) }

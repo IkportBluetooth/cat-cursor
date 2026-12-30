@@ -11,7 +11,7 @@ func frac(_ x: Float) -> Float { x - floor(x) }
 func wrapAngle(_ a: Float) -> Float { var x = a.truncatingRemainder(dividingBy: 2 * .pi); if x > .pi { x -= 2 * .pi }; if x < -.pi { x += 2 * .pi }; return x }
 
 enum Act: String, CaseIterable, Identifiable {
-    case idle, walk, run, sit, loading, sleep, wake, leftPaw, rightPaw, bothPaws, drag, fall, purr, stretch, meow, roll, play
+    case idle, walk, run, sit, loading, sleep, wake, leftPaw, rightPaw, bothPaws, drag, fall, purr, stretch, meow, roll, play, type
     var id: String { rawValue }
     var label: String {
         L("move.\(rawValue)")
@@ -91,6 +91,7 @@ final class Animator {
     var rollAngle: Float = 0
     var rollSpeed: Float = 5
     var loudness: Float = 0.7
+    var typeBeat: Float = 0.20
     private(set) var wind: Float = 0 // lifts a cape: 0 hangs, 1 flies straight back
     private var blinkAt: Float = 2, twitchAt: Float = 3
     var toys = Plaything.yarn        // what it may play with
@@ -136,6 +137,7 @@ final class Animator {
         case .walk, .run, .drag, .roll: rate = 34
         case .sleep, .sit, .loading: rate = 11
         case .play: rate = 24
+        case .type: rate = 46
         default: rate = 19
         }
         // Whole-body rotations wrap, so unwind them before blending back.
@@ -188,6 +190,7 @@ final class Animator {
         case .run: run(&p)
         case .sit: sit(&p)
         case .play: toy.pose(&p, t)
+        case .type: type(&p)
         case .loading:
             sit(&p)
             p.headRoll = sin(time * 2.6) * 0.2; p.head.y = -sin(time * 2.6) * 2.5
@@ -261,7 +264,7 @@ final class Animator {
             p.tailUp -= push * 0.12; p.tailSide -= bend * 0.8; p.tailSideCurl -= bend * 0.05
             p.headYaw += bend * 0.35; p.headRoll -= bend * 0.16; p.head.y += bend * 3; p.hip.y -= bend * 2
         }
-        if [.idle, .sit, .walk, .loading, .play].contains(act) {
+        if [.idle, .sit, .walk, .loading, .play, .type].contains(act) {
             if time > blinkAt { p.eyeOpen = 0 }
             if time > twitchAt { p.earBack += 0.3 }
         }
@@ -283,6 +286,20 @@ final class Animator {
         p.fl = V3(14 + s * 20, 6, 5 + max(0, c) * 9); p.fr = V3(14 + sin(w - 0.5) * 20, -6, 5 + max(0, cos(w - 0.5)) * 9)
         p.hl = V3(-17 - s * 19, 6.5, 5 + max(0, -c) * 7); p.hr = V3(-17 - sin(w - 0.4) * 19, -6.5, 5 + max(0, -cos(w - 0.4)) * 7)
         p.squash = s * 0.05; p.tailUp = 0.6 + c * 0.2; p.tailCurl = 0.07 + s * 0.05; p.tailWave = 0.16; p.earBack = 0.35; p.hipR = 13.5; p.chestR = 12.5
+    }
+    private func type(_ p: inout Pose) {
+        bow(&p)
+        p.hl = Pose().hl; p.hr = Pose().hr
+        p.hip = V3(-13, 0, 35); p.chest = V3(15, 0, 24); p.head = V3(25, 0, 41)
+        p.fl = V3(34, 5, 6); p.fr = V3(34, -5, 6)
+        let beat = max(0.08, typeBeat), u = frac(time / beat), left = Int(time / beat) & 1 == 0
+        if u < 0.38 {
+            p.squash = 0.05; p.chest.z += 2; p.head.z += 1
+            if left { p.fl = V3(26, 7, 26) } else { p.fr = V3(26, -7, 26) }
+        } else if u < 0.88 {
+            p.squash = -0.06; p.tailUp = 1.35
+            if left { p.fl = V3(36, 4, 3) } else { p.fr = V3(36, -4, 3) }
+        }
     }
     private func sit(_ p: inout Pose) {
         let b = sin(time * 2.1)

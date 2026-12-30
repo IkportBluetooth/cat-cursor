@@ -28,7 +28,7 @@ sealed class Follower
     public double shrink = 1, idle, gap;
     public Act? cue;                    // set for the one frame where a move with a sound begins
     P2? last, trail, downAt;            // trail: dragged behind the pointer like a leash, so the cat faces where it is going
-    double velocity, scrollIdle = 9, dirX, runX, runStart, clock, cooldown, nextStretch = 14;
+    double velocity, scrollIdle = 9, typeIdle = 9, dirX, runX, runStart, clock, cooldown, nextStretch = 14;
     float wanted = -2.3f; bool dragging;
     readonly List<(double at, double speed)> reversals = new List<(double, double)>();
 
@@ -99,6 +99,7 @@ sealed class Follower
         if (m.leftClicks > 0) downAt = m.p;
         if (!m.left) { downAt = null; dragging = false; } else if (downAt is P2 d && hypot(m.p.x - d.x, m.p.y - d.y) > 6) dragging = true;
         scrollIdle = m.scroll != 0 ? 0 : scrollIdle + dt;
+        typeIdle = m.typed ? 0 : typeIdle + dt;
         bool moving = unit > 26 || err > 9 * k;
         void Hit(Act a) { anim.play(a, true); cue = a; }
         if (shake is Act s)
@@ -123,6 +124,7 @@ sealed class Follower
             else anim.play(unit > (act == Act.run ? 190 : 260) ? Act.run : Act.walk);
         }
         else if (m.busy) anim.play(Act.loading);
+        else if (typeIdle < 0.16) anim.play(Act.type);
         else if (act == Act.sleep && idle < 0.1) anim.play(Act.wake);
         else if (idle > (toy == Plaything.none ? 40 : 80) && allowSleep) anim.play(Act.sleep);
         else if (toy != Plaything.none && calm > playFrom)

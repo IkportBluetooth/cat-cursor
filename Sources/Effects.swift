@@ -5,7 +5,7 @@ enum Effects {
     static func active(_ a: Animator) -> Bool {
         if a.toyShow > 0.02 { return true }
         switch a.act {
-        case .leftPaw, .rightPaw, .bothPaws, .sleep, .meow, .purr, .fall: return true
+        case .leftPaw, .rightPaw, .bothPaws, .type, .sleep, .meow, .purr, .fall: return true
         default: return false
         }
     }
@@ -16,8 +16,8 @@ enum Effects {
         c.setLineCap(.round); c.setLineJoin(.round)
         if a.toyShow > 0.02 { Plaything.draw(c, a) }
         switch a.act {
-        case .leftPaw, .rightPaw, .bothPaws:
-            let k = (t - 0.09) / 0.3
+        case .leftPaw, .rightPaw, .bothPaws, .type:
+            let beat = CGFloat(max(0.08, a.typeBeat)), k: CGFloat = a.act == .type ? (CGFloat(a.time).truncatingRemainder(dividingBy: beat) - beat * 0.38) / (beat * 0.5) : (t - 0.09) / 0.3
             guard k > 0, k < 1 else { break }
             let p = CGPoint(x: CGFloat(f.paw.x), y: CGFloat(f.paw.y)), dir = CGFloat(a.heading)
             let base = atan2(sin(dir) * 0.42, cos(dir))
@@ -88,7 +88,7 @@ enum Effects {
         if r.width > 30 { c.setLineWidth(w * 0.55); c.strokeEllipse(in: r.insetBy(dx: -0.6, dy: 1).offsetBy(dx: 1.1, dy: -0.8)) }
     }
     /// The hand-written font has no Chinese, Japanese or Korean, and what macOS puts in its place is thin. The heavy system font suits a shout better.
-    static func bubbleFont(_ s: CGFloat, _ t: String = "") -> NSFont { (t.unicodeScalars.contains { $0.value >= 0x2E80 && $0.value < 0x10000 } ? nil : NSFont(name: "ChalkboardSE-Bold", size: s)) ?? .systemFont(ofSize: s, weight: .black) }
+    static func bubbleFont(_ s: CGFloat, _ t: String = "") -> NSFont { (t.unicodeScalars.contains { ($0.value >= 0x2E80 && $0.value < 0x10000) || ($0.value >= 0x0400 && $0.value < 0x0530) } ? nil : NSFont(name: "ChalkboardSE-Bold", size: s)) ?? .systemFont(ofSize: s, weight: .black) }
     private static func text(_ c: CGContext, _ s: String, at p: CGPoint, size: CGFloat, color: NSColor, halo: NSColor?, tilt: CGFloat) {
         let font = bubbleFont(size, s), lang = NSAttributedString.Key(kCTLanguageAttributeName as String), code = Lang.now?.code ?? "en"      // Chinese and Japanese share characters but not shapes
         c.saveGState(); c.translateBy(x: p.x, y: p.y); c.rotate(by: tilt)

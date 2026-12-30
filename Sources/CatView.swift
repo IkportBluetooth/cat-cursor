@@ -62,6 +62,7 @@ final class CatView: NSView {
         case .stretch, .wake: sx = 1 + sin(min(1, t) * .pi) * 0.22; sy = 2 - sx
         case .loading: rot = sin(T * 3) * 0.15
         case .play: rot = left * 0.08 + sin(T * 8) * 0.1; y = abs(sin(T * 4)) * 7; sy = 1 + sin(T * 8) * 0.05; sx = 2 - sy
+        case .type: let beat = CGFloat(max(0.08, a.typeBeat)), u = T / beat - floor(T / beat), k = u < 0.38 ? u / 0.38 : max(0, 1 - (u - 0.38) / 0.5); sy = 1 - 0.22 * k; sx = 1 + 0.16 * k; rot = left * 0.14 * k
         default: sy = 1 + sin(T * 2.4) * 0.025; sx = 2 - sy
         }
         let D: CGFloat = 78 * u

@@ -22,7 +22,7 @@ static class Effects
     }
     static readonly System.Collections.Generic.Dictionary<string, FontFamily> fonts = new System.Collections.Generic.Dictionary<string, FontFamily>();
 
-    public static bool Active(Animator a) => a.toyShow > 0.02f || a.act == Act.leftPaw || a.act == Act.rightPaw || a.act == Act.bothPaws || a.act == Act.sleep || a.act == Act.meow || a.act == Act.purr || a.act == Act.fall;
+    public static bool Active(Animator a) => a.toyShow > 0.02f || a.act == Act.leftPaw || a.act == Act.rightPaw || a.act == Act.bothPaws || a.act == Act.type || a.act == Act.sleep || a.act == Act.meow || a.act == Act.purr || a.act == Act.fall;
 
     /// Sets up `g` so that canvas units, y up, land on the picture.
     public static void Setup(Graphics g, int h, float scale, float ox = 0, float oy = 0)
@@ -41,9 +41,9 @@ static class Effects
         if (a.toyShow > 0.02f) Toys.Draw(g, a);
         switch (a.act)
         {
-            case Act.leftPaw: case Act.rightPaw: case Act.bothPaws:
+            case Act.leftPaw: case Act.rightPaw: case Act.bothPaws: case Act.type:
             {
-                float k = (t - 0.09f) / 0.3f; if (k <= 0 || k >= 1) break;
+                float beat = Math.Max(0.08f, a.typeBeat), k = a.act == Act.type ? (a.time - (float)Math.Floor(a.time / beat) * beat - beat * 0.38f) / (beat * 0.5f) : (t - 0.09f) / 0.3f; if (k <= 0 || k >= 1) break;
                 double way = Math.Atan2(Math.Sin(a.heading) * 0.42, Math.Cos(a.heading));
                 for (int i = -2; i <= 2; i++)
                 {
